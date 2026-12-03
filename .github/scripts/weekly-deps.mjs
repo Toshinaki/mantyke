@@ -31,8 +31,6 @@ const HOLD_REASONS = {
     '`@eslint/js` 与 ESLint 同步发版，大版本要和 `eslint` 一致；本仓库使用的 ESLint 规则配置 eslint-config-mantine 只支持 ESLint 9',
   typescript:
     '现在用的是 6.0.x，typescript-eslint（让 ESLint 检查 TypeScript 代码的工具）要求 TypeScript < 6.1，所以只升 patch',
-  stylelint:
-    '本仓库使用的 stylelint 规则配置 stylelint-config-standard-scss 最新为 17 版，只支持 stylelint 17；要等这个配置支持 stylelint 的新大版本',
   '@types/node': '`@types/node` 的大版本对应 Node.js 的大版本，什么时候升大版本由维护者决定',
 };
 
