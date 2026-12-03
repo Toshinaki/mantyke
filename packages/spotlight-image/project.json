@@ -20,20 +20,17 @@
       }
     },
     "lint": {
-      "executor": "@nx/eslint:lint",
+      "executor": "nx:run-commands",
       "options": {
-        "lintFilePatterns": [
-          "packages/spotlight-image/**/*.{ts,tsx,js,jsx}"
-        ]
+        "command": "eslint \"packages/spotlight-image/**/*.{ts,tsx,js,jsx}\"",
+        "cwd": "{workspaceRoot}"
       }
     },
     "test": {
-      "executor": "@nx/jest:jest",
+      "executor": "nx:run-commands",
       "options": {
-        "jestConfig": "jest.config.cjs",
-        "testPathPatterns": [
-          "packages[\\/]spotlight-image[\\/]"
-        ]
+        "command": "jest --config jest.config.cjs packages/spotlight-image/",
+        "cwd": "{workspaceRoot}"
       }
     },
     "stylelint": {

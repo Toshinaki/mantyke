@@ -10,6 +10,9 @@
     }
   },
   "defaultBase": "master",
+  "affected": {
+    "legacy": true
+  },
   "plugins": [
     {
       "plugin": "@nx/eslint/plugin",
