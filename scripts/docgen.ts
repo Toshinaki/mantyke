@@ -8,6 +8,7 @@ generateDeclarations({
   componentsPaths: [
     getComponentPath('spotlight-image/src/spotlight-image.tsx'),
     getComponentPath('masonry/src/masonry.tsx'),
+    getComponentPath('mind-map/src/mind-map.tsx'),
   ],
   tsConfigPath: path.join(process.cwd(), 'tsconfig.json'),
   outputPath: path.join(process.cwd(), 'apps/docs'),

@@ -30,6 +30,7 @@
 | ------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | [@mantyke/spotlight-image](../packages/spotlight-image) | 交互式图片组件，支持缩放、拖拽平移和全屏查看 | [![NPM Version](https://img.shields.io/npm/v/@mantyke/spotlight-image)](https://www.npmjs.com/package/@mantyke/spotlight-image) |
 | [@mantyke/masonry](../packages/masonry)                 | 瀑布流、等高列、等宽行三种布局               | [![NPM Version](https://img.shields.io/npm/v/@mantyke/masonry)](https://www.npmjs.com/package/@mantyke/masonry)                 |
+| [@mantyke/mind-map](../packages/mind-map)               | 支持 Markdown 和 XMind 数据的交互式思维导图  | [![NPM Version](https://img.shields.io/npm/v/@mantyke/mind-map)](https://www.npmjs.com/package/@mantyke/mind-map)              |
 
 文档站：https://toshinaki.github.io/mantyke/
 
@@ -108,7 +109,8 @@ pnpm run storybook
 │   │   │   └── spotlight-image.ui-test.story.tsx  # UI 测试
 │   │   ├── package.json       #   包配置（双格式导出）
 │   │   └── project.json       #   Nx 项目配置
-│   └── masonry/               # Masonry 组件包（结构同上）
+│   ├── masonry/               # Masonry 组件包（结构同上）
+│   └── mind-map/              # MindMap 组件包（结构同上）
 ├── .storybook/                # Storybook 配置、UI 测试辅助函数与测试图片
 ├── scripts/                   # 构建和工具脚本
 │   ├── generate-dts.ts        #   生成 TypeScript 声明文件

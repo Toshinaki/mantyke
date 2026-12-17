@@ -1,0 +1,58 @@
+.root {
+  width: 100%;
+  min-width: 0;
+}
+
+.viewport {
+  position: relative;
+  width: 100%;
+  min-height: 240px;
+  overflow: hidden;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-default);
+  background: var(--mantine-color-body);
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.svg:active {
+  cursor: grabbing;
+}
+
+.controls {
+  position: absolute;
+  right: var(--mantine-spacing-sm);
+  bottom: var(--mantine-spacing-sm);
+  z-index: 1;
+  max-width: calc(100% - 2 * var(--mantine-spacing-sm));
+  justify-content: center;
+  padding: 5px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+  box-shadow: var(--mantine-shadow-sm);
+}
+
+.error {
+  position: absolute;
+  inset: var(--mantine-spacing-md) var(--mantine-spacing-md) auto;
+  padding: var(--mantine-spacing-sm);
+  color: var(--mantine-color-error);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-body);
+}
+
+.viewport[data-mantine-color-scheme='dark'] {
+  background: #17181b;
+}
+
+.viewport[data-mantine-color-scheme='light'] {
+  background: #fff;
+}

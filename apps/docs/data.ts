@@ -56,4 +56,14 @@ export const MASONRY_DATA: PackageData = {
   author: AUTHOR,
 };
 
-export const PACKAGES: PackageData[] = [SPOTLIGHT_IMAGE_DATA, MASONRY_DATA];
+export const MIND_MAP_DATA: PackageData = {
+  slug: 'mind-map',
+  packageName: '@mantyke/mind-map',
+  packageDescription: 'Interactive SVG mind map for Markdown outlines and XMind sheet data.',
+  mdxFileUrl: `${REPOSITORY_ROOT}/blob/master/apps/docs/mind-map.mdx`,
+  repositoryUrl: `${REPOSITORY_ROOT}/blob/master/packages/mind-map/src/mind-map.tsx`,
+  licenseUrl: LICENSE_URL,
+  author: AUTHOR,
+};
+
+export const PACKAGES: PackageData[] = [SPOTLIGHT_IMAGE_DATA, MASONRY_DATA, MIND_MAP_DATA];

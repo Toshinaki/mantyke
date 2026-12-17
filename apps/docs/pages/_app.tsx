@@ -4,6 +4,7 @@ import '@mantinex/mantine-logo/styles.css';
 import '@mantinex/mantine-header/styles.css';
 import '@mantinex/demo/styles.css';
 import '@mantyke/masonry/styles.css';
+import '@mantyke/mind-map/styles.css';
 import '@mantyke/spotlight-image/styles.css';
 
 import React from 'react';

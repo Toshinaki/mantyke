@@ -10,6 +10,7 @@ A collection of Mantine UI extension components built with TypeScript, organized
 | -------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | [@mantyke/spotlight-image](./packages/spotlight-image) | Image viewer with zoom, pan and fullscreen                            | [![NPM Version](https://img.shields.io/npm/v/@mantyke/spotlight-image)](https://www.npmjs.com/package/@mantyke/spotlight-image) |
 | [@mantyke/masonry](./packages/masonry)                   | Masonry, justified columns and justified rows layouts                 | [![NPM Version](https://img.shields.io/npm/v/@mantyke/masonry)](https://www.npmjs.com/package/@mantyke/masonry)                 |
+| [@mantyke/mind-map](./packages/mind-map)                 | Interactive mind map for Markdown and XMind sheet data                | [![NPM Version](https://img.shields.io/npm/v/@mantyke/mind-map)](https://www.npmjs.com/package/@mantyke/mind-map)              |
 
 Documentation: https://toshinaki.github.io/mantyke/
 
@@ -69,7 +70,8 @@ pnpm run test:ui
 │   └── docs/                  # Next.js documentation site (overview + one page per package)
 ├── packages/
 │   ├── spotlight-image/       # @mantyke/spotlight-image
-│   └── masonry/               # @mantyke/masonry
+│   ├── masonry/               # @mantyke/masonry
+│   └── mind-map/              # @mantyke/mind-map
 ├── .storybook/                # Storybook config, UI test helpers and test image fixtures
 ├── docs/                      # Chinese README and the UI test plan
 ├── scripts/                   # Build and utility scripts
