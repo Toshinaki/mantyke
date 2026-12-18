@@ -1,0 +1,99 @@
+import { InstallScript } from './components/InstallScript/InstallScript';
+import * as demos from './demos';
+
+# MindMap
+
+Read-only interactive mind map rendered from a Markdown outline or an XMind sheet object using Markmap's SVG view.
+
+<InstallScript packages="@mantyke/mind-map @markmap/parse @markmap/view" />
+
+## Usage
+
+<Demo data={demos.mindMapUsage} />
+
+Import the component styles from `@mantyke/mind-map/styles.css`. Controls can be localized with `labels`. Plain wheel scrolling is left to the page; Markmap's gestures support panning, pinch zoom and folding nodes.
+
+## Style exploration
+
+The component starts with the outlined `cards` theme. In Storybook, open `Theme comparison` for all eight presets or `Layout comparison` for the three arrangements. Both use the same outline. Use `Node shapes and wrapping` to adjust label width and `Mobile · Long Chinese labels` to inspect a narrow screen. Connector colors can follow branch colors or use a shared `lineColor`.
+
+`Markdown markers` demonstrates labels for concepts, facts, priorities and examples in Markdown. For explicit per-node appearance, use the `XMind topic styles` story: it uses XMind's topic and style property names, with no attempt to guess meaning from wording. Markdown remains a compact outline input; XMind JSON is the option when a map needs presentation metadata.
+
+## XMind JSON input
+
+Provide exactly one of `markdown` or `data`. `data` accepts one XMind sheet object or the array of sheets from XMind's `content.json`. Topic titles live in `rootTopic.title`; child topics are under `children.attached`; per-topic appearance is expressed through XMind `style.properties` keys. The component reads the first sheet when given a workbook sheet array.
+
+```tsx
+const data = [
+  {
+    id: 'sheet-1',
+    class: 'sheet',
+    rootTopic: {
+      id: 'research',
+      title: 'Research',
+      children: {
+        attached: [
+          {
+            id: 'concept',
+            title: 'Concept: a mental model',
+            style: {
+              id: 'concept-style',
+              properties: {
+                'shape-class': 'org.xmind.topicShape.ellipse',
+                'svg:fill': '#e7f5ff',
+                'border-line-color': '#228be6',
+                'line-color': '#228be6',
+                'fo:color': '#1864ab',
+              },
+            },
+          },
+        ],
+      },
+    },
+  },
+];
+
+<MindMap data={data} />;
+```
+
+The adapter reads XMind role styles (`centralTopic`, `mainTopic`, and `subTopic`) and per-topic overrides from `content.json`; inline node styles take precedence. It maps `roundedRect`, `rect`, `ellipse`, and `diamond` shapes plus fill, border, text, and incoming connector colors/widths to the local SVG theme. Parse serialized JSON before passing it to the component. XMind features that do not map to this read-only tree view (such as relationships, attachments, and unsupported shape classes) are omitted or fall back to the selected component shape.
+
+## Reader controls
+
+The palette offers cards, classic, minimal, monochrome, pastel, outline, colorful and organic. Selecting a preset replaces topic styles for this view. Original restores the source styles over `defaultTheme` (cards by default). The adjacent menu switches this map between light, dark and the Mantine page scheme. Each map keeps its own selection.
+
+```tsx
+<MindMap
+  data={data}
+  defaultTheme="pastel"
+  themes={['cards', 'organic', 'outline']}
+/>
+```
+
+Use `withControls={false}` to hide the toolbar. Hide individual menus with `withThemeSwitcher={false}` or `withColorSchemeSwitcher={false}`. Controlled selections require their respective change handlers to update the value.
+
+## Visual configuration
+
+`colorDepth={2}` gives each main branch its own color and keeps lower levels in that branch color. Pass a single `branchColors` value to use one branch color throughout; `lineColor` optionally overrides connector color. With the `cards` theme, `nodeShape` selects `rounded`, `rectangle`, `circle` or `ellipse`; `nodeRadius` changes rounded corners. `nodeStyle` sets shared node colors, text and connector colors. `wrapWidth` limits label width; circle and ellipse shapes grow to enclose wrapped labels. These settings accept Mantine CSS variables. `colorScheme` accepts `light`, `dark` or `auto`.
+
+## Props
+
+- `markdown`: optional Markdown string containing heading or list hierarchy. Markmap frontmatter options are honored; component props override them.
+- `data`: optional XMind sheet object or `content.json` sheet array for explicit per-node styles.
+
+- `height`: viewport height; defaults to `480`.
+- `labels`: optional localized names for zoom, fit and reset buttons.
+- `defaultTheme` supplies missing styles. Use `theme` and `onThemeChange` to control the selection.
+- `layout`: `tree` (default), `two-sided` or `org-chart`.
+- `defaultColorScheme` starts at `auto`. Use `colorScheme` and `onColorSchemeChange` to control it.
+- `branchColors`: one CSS color or a list of branch colors.
+- `colorDepth`: branch color inheritance depth; defaults to `2`.
+- `lineColor`: optional shared connector color.
+- `nodeShape`, `nodeRadius`: default shape and corner radius for the `cards` theme.
+- `nodeStyle`: shared node background, border, text and connector styles; XMind topic styles override these values.
+- `wrapWidth`: maximum node label line width; defaults to `240`.
+- `levelGap`, `siblingGap`: horizontal level spacing and vertical sibling spacing in pixels.
+
+## Styles API
+
+Selectors: `root`, `viewport`, `controls`, `svg`.

@@ -36,6 +36,8 @@
     "@mantine-tests/core": "^2.1.0",
     "@mantine/core": "9.8.3",
     "@mantine/hooks": "9.8.3",
+    "@markmap/parse": "1.1.1",
+    "@markmap/view": "1.1.2",
     "@nx/eslint": "24.1.0",
     "@nx/jest": "24.1.0",
     "@nx/next": "24.1.0",
