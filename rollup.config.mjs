@@ -6,7 +6,7 @@ import banner from 'rollup-plugin-banner2';
 import esbuild from 'rollup-plugin-esbuild';
 import nodeExternals from 'rollup-plugin-node-externals';
 import postcss from 'rollup-plugin-postcss';
-import { getPackages } from './scripts/utils.mjs';
+import { getEntries, getPackages } from './scripts/utils.mjs';
 
 const packages = getPackages();
 
@@ -15,7 +15,7 @@ export default packages.map((pkg) => {
   const outputDir = path.join(packagePath, 'dist');
 
   return {
-    input: path.join(packagePath, 'src/index.ts'),
+    input: getEntries(pkg).map((entry) => path.join(packagePath, 'src', `${entry}.ts`)),
     output: [
       {
         format: 'es',
@@ -43,7 +43,7 @@ export default packages.map((pkg) => {
       }),
       replace({ preventAssignment: true }),
       postcss({
-        extract: true,
+        extract: 'index.css',
         modules: { generateScopedName: createGenerateScopedName('mantyke') },
         minimize: true,
       }),

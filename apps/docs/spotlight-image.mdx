@@ -3,9 +3,81 @@ import * as demos from './demos';
 
 ## Installation
 
-<InstallScript packages="@mantyke/spotlight-image" />
+Use Mantine 9 with React and React DOM 19.2 or newer in the 19.x series.
+Install the image viewer and its icon and class name helpers.
 
-## SpotlightImage demo
+<InstallScript packages="@mantyke/spotlight-image @tabler/icons-react@^3 clsx@^2" />
+
+Import the styles once in your app entry file. Render the examples inside your
+[MantineProvider](https://mantine.dev/theming/mantine-provider/).
+Replace the sample paths such as `/landscape.jpg` with your own image URLs.
+
+```tsx
+import '@mantine/core/styles.css';
+import '@mantyke/spotlight-image/styles.css';
+```
+
+## Single image
+
+Click the thumbnail or focus it and press Enter or Space. The thumbnail uses
+`src`. The dialog loads `previewSrc` when it opens. Omit `previewSrc` to reuse
+`src`. Give the image descriptive `alt` text so the button and dialog have
+accessible names. Set `fallbackSrc` to replace only the image that fails to load. A failed thumbnail leaves a working `previewSrc` unchanged.
 
 <Demo data={demos.spotlightImageUsage} />
+
+## Zoom and pan
+
+Try changing the thumbnail width or zoom speed, then open the image.
+Use the wheel, a pinch gesture or the zoom buttons. Drag the enlarged image
+to see details. Press 0 to reset or Escape to close. Set `keepImageInView`
+to limit how far the image can move.
+
 <Demo data={demos.spotlightImageConfigurator} />
+
+## Control the dialog
+
+Use `SpotlightImage.Image` as a keyboard-accessible trigger. Its `onClick`
+handler decides what happens. Both triggers below open one
+`SpotlightImage.Modal`. Your component owns `opened` and sets it to false in
+`onClose`. These components work without Carousel or Embla.
+
+<Demo data={demos.spotlightImageControlled} />
+
+For custom navigation, pass `onPrevious` and `onNext` to the modal and update
+`src` and `alt` in each callback. Each callback enables its button and arrow key.
+Omit a callback at the corresponding end of the list. Change `imageKey` to
+reset zoom between entries that use the same URL.
+
+## Gallery
+
+Only the `@mantyke/spotlight-image/group` entry needs these additional packages.
+Use the same version of `@mantine/carousel` as your `@mantine/core` and
+`@mantine/hooks`. This example uses Mantine 9.8.3.
+
+<InstallScript packages="@mantine/carousel@9.8.3 embla-carousel@^8.6.0 embla-carousel-react@^8.6.0" />
+
+`SpotlightImageGroup` shares one dialog across the list. Its child function
+receives `open(index)`. Index 0 opens the first item in `images`.
+Try the middle thumbnail or the button, then use the arrow keys or swipe.
+Zoom in and drag to pan. Reset zoom to swipe again. Each new image starts
+fitted to the screen.
+
+<Demo data={demos.spotlightImageGroup} />
+
+By default the dialog loads the current image and its immediate neighbors.
+Turn off the switch to set `preloadAdjacent` to `false`. The dialog then loads
+only the current image. Thumbnails on the page still load their own `src`.
+For large galleries, use small files for thumbnails and keep the full-size
+URLs in `images`.
+
+## Props and styles
+
+- The main entry exports `SpotlightImageProps`, `SpotlightImageTriggerProps`,
+  `SpotlightImageModalProps` and `SpotlightImageLabels`.
+- The group entry exports `SpotlightImageGroupProps` and `SpotlightImageItem`.
+  Each item needs `src` and can include `alt` and `fallbackSrc`.
+- Pass `labels` to the viewer or group to translate controls, including
+  `previous` and `next`. Omitted labels keep their English defaults.
+- The `root` selector targets the thumbnail. Pass `modalProps` to customize
+  the Mantine dialog, for example `modalProps={{ closeOnClickOutside: true }}`.

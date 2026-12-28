@@ -1,7 +1,7 @@
 import React from 'react';
 import { act, fireEvent, within } from '@testing-library/react';
 import { render, screen, tests } from '@mantine-tests/core';
-import { SpotlightImage, SpotlightImageProps, SpotlightImageStylesNames } from './spotlight-image';
+import { SpotlightImage, SpotlightImageProps, SpotlightImageStylesNames } from './index';
 
 const defaultProps: SpotlightImageProps = {
   src: 'test.jpg',
@@ -27,6 +27,31 @@ describe('@mantyke/spotlight-image/SpotlightImage', () => {
     render(<SpotlightImage src="test.jpg" alt="test image" />);
     expect(screen.getByAltText('test image')).toBeInTheDocument();
     expect(screen.getByAltText('test image')).toHaveAttribute('src', 'test.jpg');
+  });
+
+  it('keeps image and viewer options available to style callbacks', () => {
+    render(
+      <SpotlightImage
+        {...defaultProps}
+        fit="contain"
+        zoomSpeed={2}
+        styles={(_, props) => ({
+          root: { width: props.fit === 'contain' && props.zoomSpeed === 2 ? 120 : 240 },
+        })}
+      />
+    );
+    expect(screen.getByRole('button')).toHaveStyle({ width: '120px' });
+  });
+
+  it('loads previewSrc only in the opened dialog and retains the thumbnail', async () => {
+    render(<SpotlightImage {...defaultProps} previewSrc="large.jpg" />);
+    const trigger = screen.getByRole('button', { name: 'test image' });
+    expect(screen.getAllByAltText('test image')).toHaveLength(1);
+    expect(trigger).toHaveAttribute('src', 'test.jpg');
+    fireEvent.click(trigger);
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('img')).toHaveAttribute('src', 'large.jpg');
+    expect(trigger).toHaveAttribute('src', 'test.jpg');
   });
 
   it('opens modal on click', async () => {

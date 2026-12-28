@@ -1,6 +1,6 @@
 # @mantyke/spotlight-image
 
-Interactive image component with zoom and pan capabilities for Mantine UI.
+Open one image or browse a gallery in a shared Mantine dialog with zoom, pan and fullscreen controls.
 
 [![NPM Version](https://img.shields.io/npm/v/@mantyke/spotlight-image)](https://www.npmjs.com/package/@mantyke/spotlight-image)
 [![NPM Downloads](https://img.shields.io/npm/dm/@mantyke/spotlight-image)](https://www.npmjs.com/package/@mantyke/spotlight-image)
@@ -25,43 +25,116 @@ Interactive image component with zoom and pan capabilities for Mantine UI.
 
 ## Installation
 
-```bash
-# npm
-npm install @mantyke/spotlight-image
-
-# yarn
-yarn add @mantyke/spotlight-image
-
-# pnpm
-pnpm add @mantyke/spotlight-image
-```
-
-### Peer Dependencies
-
-Requires Mantine 9 (`@mantine/core` and `@mantine/hooks` `^9.0.0`) and React 19.2 or later. For Mantine 7 or 8, use the last 0.x release.
+Use React and React DOM 19.2 or newer in the 19.x series. Install matching versions of Mantine Core and Hooks. For Mantine 7 or 8, use the last 0.x release of SpotlightImage.
 
 ```bash
-pnpm add @mantine/core @mantine/hooks @tabler/icons-react react react-dom
+pnpm add @mantyke/spotlight-image @mantine/core@9 @mantine/hooks@9 @tabler/icons-react@^3 clsx@^2
 ```
 
-## Usage
+With npm or Yarn, replace `pnpm add` with `npm install` or `yarn add`.
+Import both stylesheets once and wrap your app in `MantineProvider` from `@mantine/core`.
+
+```tsx
+import '@mantine/core/styles.css';
+import '@mantyke/spotlight-image/styles.css';
+```
+
+## Single image
+
+Use your own image URLs in these examples. The thumbnail displays `src`. The dialog requests `previewSrc` when opened. Omit `previewSrc` to use the same file in both places. The main entry works without Carousel or Embla.
 
 ```tsx
 import { SpotlightImage } from '@mantyke/spotlight-image';
-import '@mantyke/spotlight-image/styles.css';
 
-function Demo() {
+function Photo() {
   return (
     <SpotlightImage
-      src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4"
-      alt="Mountain landscape"
-      width={300}
-      height={200}
+      src="/lake-thumbnail.jpg"
+      previewSrc="/lake.jpg"
+      alt="A mountain reflected in a lake"
+      w={300}
       radius="md"
     />
   );
 }
 ```
+
+## Control the dialog
+
+`SpotlightImage.Image` renders a thumbnail and calls your `onClick` handler on click, Enter or Space. It does not create a dialog. Use it or a regular button to open `SpotlightImage.Modal`.
+
+```tsx
+import { useState } from 'react';
+import { SpotlightImage } from '@mantyke/spotlight-image';
+
+function PhotoPreview() {
+  const [opened, setOpened] = useState(false);
+  const open = () => setOpened(true);
+
+  return (
+    <>
+      <SpotlightImage.Image src="/lake-thumbnail.jpg" alt="Mountain lake" onClick={open} />
+      <button type="button" onClick={open}>Open photo</button>
+      <SpotlightImage.Modal
+        src="/lake.jpg"
+        alt="Mountain lake"
+        opened={opened}
+        onClose={() => setOpened(false)}
+      />
+    </>
+  );
+}
+```
+
+To manage navigation yourself, pass `onPrevious` and `onNext` to the modal. Each callback enables its button and arrow key. Update the displayed image in the callback. Omit the callback for a direction when no image is available. Change `imageKey` to reset zoom between entries with the same URL.
+
+## Gallery
+
+Only the `/group` entry needs the following packages. Replace `9.8.3` with the exact version of Mantine Core and Hooks in your app.
+
+```bash
+pnpm add @mantine/carousel@9.8.3 embla-carousel@^8.6.0 embla-carousel-react@^8.6.0
+```
+
+Import `SpotlightImageGroup` separately. Its child function receives `open(index)`, which opens the shared viewer at the corresponding position in `images`. The first position is 0.
+
+```tsx
+import { SpotlightImage } from '@mantyke/spotlight-image';
+import { SpotlightImageGroup } from '@mantyke/spotlight-image/group';
+
+const images = [
+  { src: '/lake.jpg', alt: 'Mountain lake', thumbnail: '/lake-small.jpg' },
+  { src: '/coast.jpg', alt: 'Rocky coast', thumbnail: '/coast-small.jpg' },
+];
+
+function Gallery() {
+  return (
+    <SpotlightImageGroup images={images}>
+      {({ open }) => (
+        <>
+          {images.map((image, index) => (
+            <SpotlightImage.Image
+              key={image.src}
+              src={image.thumbnail}
+              alt={image.alt}
+              w={120}
+              onClick={() => open(index)}
+            />
+          ))}
+          <button type="button" onClick={() => open(1)}>Open the coast</button>
+        </>
+      )}
+    </SpotlightImageGroup>
+  );
+}
+```
+
+Here `thumbnail` is an extra field used by the example. The viewer reads `src`, `alt` and `fallbackSrc` from each item.
+By default it loads the current image and its immediate neighbors. Set `preloadAdjacent={false}` to load only the current image in the dialog. The page still loads its thumbnails.
+
+Swipe, drag or use the arrow keys to change images. Dragging a zoomed-in image pans it. Reset zoom to swipe again. Changing images resets the view.
+
+## Viewer options
 
 ### With Custom Zoom Settings
 
@@ -94,7 +167,7 @@ Use `backgroundOpacity` to change how dark the backdrop is. Do not set `opacity`
 
 ### With a Fallback Image
 
-`fallbackSrc` is used by both the thumbnail and the viewer when `src` fails to load:
+`fallbackSrc` is used if the thumbnail or the image in the dialog fails to load.
 
 ```tsx
 <SpotlightImage
@@ -121,6 +194,8 @@ Pass only the texts to replace. The rest keep their English defaults:
     exitFullscreen: '退出全屏',
     fullscreenUnsupported: '当前设备不支持全屏',
     loading: '图片加载中',
+    previous: '上一张',
+    next: '下一张',
   }}
 />
 ```
@@ -131,29 +206,38 @@ To translate every `SpotlightImage` at once, set `labels` as a default prop in t
 
 ### SpotlightImageProps
 
-Extends `ImageProps` from `@mantine/core`.
+Accepts Mantine image props. To handle clicks yourself, use `SpotlightImage.Image`.
 
 | Prop         | Type                                                       | Default      | Description                   |
 | ------------ | ---------------------------------------------------------- | ------------ | ----------------------------- |
 | `src`        | `string`                                                   | **required** | Image source URL              |
-| `alt`        | `string`                                                   | **required** | Alt text for accessibility    |
-| `fit`        | `'contain' \| 'cover' \| 'fill' \| 'scale-down' \| 'none'` | `'cover'`    | Image fit behavior            |
+| `previewSrc` | `string` | `src` | Image URL for the dialog |
+| `alt` | `string` | — | Provide a description to name the thumbnail and dialog |
+| `fit`        | `'contain' \| 'cover' \| 'fill' \| 'scale-down' \| 'none'` | `'cover'`    | Thumbnail fit            |
 | `zoomSpeed`  | `number`                                                   | `1.2`        | Zoom multiplier per step      |
 | `maxZoom`    | `number`                                                   | `5`          | Maximum zoom level            |
 | `minZoom`    | `number`                                                   | `0.25`       | Minimum zoom level. If the fit-to-screen zoom is lower, it is used instead |
 | `keepImageInView` | `boolean`                                             | `false`      | Stop the zoomed image from being dragged out of view |
 | `modalProps` | `Omit<ModalProps, 'opened' \| 'onClose' \| 'fullScreen' \| 'withCloseButton'>` | `{}`         | Props passed to Mantine Modal. Set `closeOnClickOutside: true` to close when the area around the image is clicked |
-| `fallbackSrc` | `string`                                                  | -            | Image shown in the thumbnail and in the viewer when `src` fails to load |
+| `fallbackSrc` | `string`                                                  | -            | Each image uses this URL only if its own request fails. A failed thumbnail does not replace a working `previewSrc`. |
 | `labels`     | `Partial<SpotlightImageLabels>`                            | English      | Texts of the viewer: button names, loading indicator and the fullscreen hint |
 | `width`      | `number \| string`                                         | -            | Image width                   |
 | `height`     | `number \| string`                                         | -            | Image height                  |
 | `radius`     | `MantineRadius`                                            | -            | Border radius                 |
 
+### Trigger, modal and group props
+
+- `SpotlightImageTriggerProps` accepts thumbnail props, a required `onClick` handler and an optional image `ref`.
+- `SpotlightImageModalProps` requires `opened: boolean` and `onClose: () => void`. Supply the displayed URL as `src`. Optional props include `imageKey` (string or number), `onPrevious` and `onNext` (callbacks without arguments).
+- `SpotlightImageGroupProps` requires `images` (a readonly array of `SpotlightImageItem`) and a child function receiving `{ open }`. The optional boolean `preloadAdjacent` defaults to true.
+- Each `SpotlightImageItem` requires a string `src`. The strings `alt` and `fallbackSrc` are optional.
+- Both the modal and the group accept `zoomSpeed`, `minZoom`, `maxZoom`, `keepImageInView`, `modalProps` and `labels`. Pass `labels.previous` and `labels.next` to translate navigation buttons.
+
 ## Styles API
 
 ### Selectors
 
-- `root` - Root element (clickable image)
+- `root` - Clickable thumbnail in `SpotlightImage` or `SpotlightImage.Image`. Use `modalProps` to style the dialog.
 
 ## Controls
 
@@ -198,7 +282,7 @@ Extends `ImageProps` from `@mantine/core`.
 
 ### Layer Styles
 
-For better CSS specificity control:
+If you use CSS layers, import the layered stylesheet instead of the regular SpotlightImage stylesheet.
 
 ```tsx
 import '@mantyke/spotlight-image/styles.layer.css';
@@ -224,13 +308,16 @@ import '@mantyke/spotlight-image/styles.layer.css';
 Fully typed with exported interfaces:
 
 ```tsx
-import type { 
+import type {
   SpotlightImageProps,
+  SpotlightImageTriggerProps,
+  SpotlightImageModalProps,
   SpotlightImageFactory,
   SpotlightImageLabels,
   SpotlightImageStylesNames,
-  SpotlightImageCssVariables
+  SpotlightImageCssVariables,
 } from '@mantyke/spotlight-image';
+import type { SpotlightImageGroupProps, SpotlightImageItem } from '@mantyke/spotlight-image/group';
 ```
 
 ## Browser Support

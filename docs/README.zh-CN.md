@@ -28,11 +28,29 @@
 
 | 包名                                                    | 说明                                         | npm                                                                                                                             |
 | ------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| [@mantyke/spotlight-image](../packages/spotlight-image) | 交互式图片组件，支持缩放、拖拽平移和全屏查看 | [![NPM Version](https://img.shields.io/npm/v/@mantyke/spotlight-image)](https://www.npmjs.com/package/@mantyke/spotlight-image) |
+| [@mantyke/spotlight-image](../packages/spotlight-image) | 单图和多图查看器，支持缩放、平移和全屏 | [![NPM Version](https://img.shields.io/npm/v/@mantyke/spotlight-image)](https://www.npmjs.com/package/@mantyke/spotlight-image) |
 | [@mantyke/masonry](../packages/masonry)                 | 瀑布流、等高列、等宽行三种布局               | [![NPM Version](https://img.shields.io/npm/v/@mantyke/masonry)](https://www.npmjs.com/package/@mantyke/masonry)                 |
 | [@mantyke/mind-map](../packages/mind-map)               | 支持 Markdown 和 XMind 数据的交互式思维导图  | [![NPM Version](https://img.shields.io/npm/v/@mantyke/mind-map)](https://www.npmjs.com/package/@mantyke/mind-map)              |
 
 文档站：https://toshinaki.github.io/mantyke/
+
+单图从 `@mantyke/spotlight-image` 导入 `SpotlightImage`，无需安装轮播依赖。
+用 `src` 指定缩略图，用 `previewSrc` 指定打开后加载的大图。也可以用
+`SpotlightImage.Image` 或按钮触发自己控制的 `SpotlightImage.Modal`。
+
+多图从 `@mantyke/spotlight-image/group` 导入 `SpotlightImageGroup`。
+按[多图安装说明](../packages/spotlight-image/README.md#gallery)添加轮播依赖。
+将图片数组传给 `images`。在 `SpotlightImageGroup` 标签之间写一个函数。
+组件会把 `open` 传给这个函数。下面的按钮调用 `open(0)` 打开第一张图片。
+
+```tsx
+<SpotlightImageGroup images={[{ src: '/lake.jpg', alt: '湖面' }, { src: '/coast.jpg', alt: '海岸' }]}>
+  {({ open }) => <button type="button" onClick={() => open(0)}>查看湖面</button>}
+</SpotlightImageGroup>
+```
+
+
+默认会预加载相邻图片，传入 `preloadAdjacent={false}` 后弹窗只加载当前图片。
 
 ---
 
@@ -101,13 +119,17 @@ pnpm run storybook
 ├── packages/
 │   ├── spotlight-image/       # SpotlightImage 组件包
 │   │   ├── src/
-│   │   │   ├── index.ts                        # 入口文件，导出所有 API
-│   │   │   ├── spotlight-image.tsx             # 核心组件实现
+│   │   │   ├── index.ts                        # 单图入口，不导出 SpotlightImageGroup
+│   │   │   ├── spotlight-image.tsx             # 单图组件与缩略图触发器
+│   │   │   ├── spotlight-image-modal.tsx       # 共用弹窗与图片交互
+│   │   │   ├── group.ts                        # 多图公开入口
+│   │   │   ├── spotlight-image-group.tsx       # 多图浏览状态
+│   │   │   ├── image-carousel.tsx              # 轮播与手势切换
 │   │   │   ├── spotlight-image.module.css      # CSS Modules 样式
 │   │   │   ├── spotlight-image.test.tsx        # 单元测试
 │   │   │   ├── spotlight-image.story.tsx       # Storybook stories
 │   │   │   └── spotlight-image.ui-test.story.tsx  # UI 测试
-│   │   ├── package.json       #   包配置（双格式导出）
+│   │   ├── package.json       #   包配置（导出 ESM 和 CommonJS 两种模块格式）
 │   │   └── project.json       #   Nx 项目配置
 │   ├── masonry/               # Masonry 组件包（结构同上）
 │   └── mind-map/              # MindMap 组件包（结构同上）

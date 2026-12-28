@@ -122,3 +122,64 @@ section.modalContent {
 .touching .modalImage {
   transition: opacity 0.3s ease;
 }
+
+.previous,
+.next {
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.previous {
+  left: 12px;
+}
+
+.next {
+  right: 12px;
+}
+
+/* 查看器自己播报页码，避免轮播同时用英文重复播报。 */
+.carousel > [role='status'] {
+  display: none;
+}
+
+.viewport {
+  overflow: hidden;
+  touch-action: none;
+}
+
+.track {
+  display: flex;
+}
+
+.slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  height: 100vh;
+}
+
+/* 相邻图变为当前图时已经可见，不再从透明开始淡入。 */
+.slide .modalImage {
+  opacity: 1;
+}
+
+.slide .adjacent,
+.slide .modalImage:not(.imageSettled) {
+  width: calc(100vw - var(--fit-padding));
+  height: calc(100vh - var(--fit-padding));
+  pointer-events: none;
+}
+
+.counter {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  padding: 6px 12px;
+  border-radius: var(--mantine-radius-md);
+  color: var(--mantine-color-white);
+  background: rgb(0 0 0 / 65%);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
