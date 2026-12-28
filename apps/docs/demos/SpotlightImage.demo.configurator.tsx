@@ -1,23 +1,18 @@
 import React from 'react';
 import { SpotlightImage } from '@mantyke/spotlight-image';
-import { MantineDemo } from '@mantinex/demo';
+import type { MantineDemo } from '@mantinex/demo';
+import landscape from '../../../.storybook/public/fixtures/landscape-3000x2000.jpg';
 
 const code = `
 import { SpotlightImage } from '@mantyke/spotlight-image';
 
 function Demo() {
-  return <SpotlightImage{{props}} />;
+  return <SpotlightImage src="/landscape.jpg" alt="Landscape grid"{{props}} />;
 }
 `;
 
-function Wrapper(props: any) {
-  return (
-    <SpotlightImage
-      src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800"
-      alt="Mountain landscape"
-      {...props}
-    />
-  );
+function Wrapper(props: React.ComponentProps<typeof SpotlightImage>) {
+  return <SpotlightImage src={landscape.src} alt="Landscape grid" {...props} />;
 }
 
 export const configurator: MantineDemo = {
@@ -39,8 +34,8 @@ export const configurator: MantineDemo = {
         { value: 'none', label: 'none' },
       ],
     },
-    { type: 'number', prop: 'width', initialValue: 300, libraryValue: null, min: 200, max: 600 },
-    { type: 'number', prop: 'height', initialValue: 200, libraryValue: null, min: 150, max: 400 },
+    { type: 'number', prop: 'w', initialValue: 300, libraryValue: null, min: 200, max: 600 },
+    { type: 'number', prop: 'h', initialValue: 200, libraryValue: null, min: 150, max: 400 },
     { type: 'size', prop: 'radius', initialValue: 'md', libraryValue: null },
     {
       type: 'number',

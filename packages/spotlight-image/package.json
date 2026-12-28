@@ -29,15 +29,28 @@
         "default": "./dist/cjs/index.cjs"
       }
     },
+    "./group": {
+      "import": {
+        "types": "./dist/types/group.d.mts",
+        "default": "./dist/esm/group.mjs"
+      },
+      "require": {
+        "types": "./dist/types/group.d.ts",
+        "default": "./dist/cjs/group.cjs"
+      }
+    },
     "./styles.css": "./dist/styles.css",
     "./styles.layer.css": "./dist/styles.layer.css"
   },
   "repository": "https://github.com/Toshinaki/mantyke.git",
   "peerDependencies": {
+    "@mantine/carousel": "^9.0.0",
     "@mantine/core": "^9.0.0",
     "@mantine/hooks": "^9.0.0",
     "@tabler/icons-react": ">=3.0.0",
     "clsx": ">=2.0.0",
+    "embla-carousel": "^8.6.0",
+    "embla-carousel-react": "^8.6.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
@@ -51,5 +64,16 @@
       "type": "ko-fi",
       "url": "https://ko-fi.com/ishtar_gate"
     }
-  ]
+  ],
+  "peerDependenciesMeta": {
+    "@mantine/carousel": {
+      "optional": true
+    },
+    "embla-carousel": {
+      "optional": true
+    },
+    "embla-carousel-react": {
+      "optional": true
+    }
+  }
 }

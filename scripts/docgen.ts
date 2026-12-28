@@ -7,6 +7,8 @@ const getComponentPath = (componentPath: string) =>
 generateDeclarations({
   componentsPaths: [
     getComponentPath('spotlight-image/src/spotlight-image.tsx'),
+    getComponentPath('spotlight-image/src/spotlight-image-modal.tsx'),
+    getComponentPath('spotlight-image/src/spotlight-image-group.tsx'),
     getComponentPath('masonry/src/masonry.tsx'),
     getComponentPath('mind-map/src/mind-map.tsx'),
   ],

@@ -8,11 +8,15 @@ A collection of Mantine UI extension components built with TypeScript, organized
 
 | Package                                                  | Description                                                           | npm                                                                                                                             |
 | -------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| [@mantyke/spotlight-image](./packages/spotlight-image) | Image viewer with zoom, pan and fullscreen                            | [![NPM Version](https://img.shields.io/npm/v/@mantyke/spotlight-image)](https://www.npmjs.com/package/@mantyke/spotlight-image) |
+| [@mantyke/spotlight-image](./packages/spotlight-image) | Single images and galleries with zoom, pan and fullscreen             | [![NPM Version](https://img.shields.io/npm/v/@mantyke/spotlight-image)](https://www.npmjs.com/package/@mantyke/spotlight-image) |
 | [@mantyke/masonry](./packages/masonry)                   | Masonry, justified columns and justified rows layouts                 | [![NPM Version](https://img.shields.io/npm/v/@mantyke/masonry)](https://www.npmjs.com/package/@mantyke/masonry)                 |
 | [@mantyke/mind-map](./packages/mind-map)                 | Interactive mind map for Markdown and XMind sheet data                | [![NPM Version](https://img.shields.io/npm/v/@mantyke/mind-map)](https://www.npmjs.com/package/@mantyke/mind-map)              |
 
 Documentation: https://toshinaki.github.io/mantyke/
+
+For a single image, import `SpotlightImage` from `@mantyke/spotlight-image`.
+For a gallery, import `SpotlightImageGroup` from `@mantyke/spotlight-image/group`.
+Only galleries need [Carousel and Embla](./packages/spotlight-image/README.md#gallery).
 
 ## Tech Stack
 

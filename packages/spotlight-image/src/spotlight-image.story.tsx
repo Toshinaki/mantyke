@@ -1,6 +1,9 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
+import { Button, SimpleGrid } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
 import { fixtureSrc, SPOTLIGHT_FIXTURES } from '../../../.storybook/fixtures';
+import { SpotlightImageGroup } from './group';
 import { SpotlightImage, type SpotlightImageProps } from './spotlight-image';
 
 type FixtureName = keyof typeof SPOTLIGHT_FIXTURES;
@@ -38,6 +41,14 @@ function Playground({
 
 const meta: Meta<PlaygroundArgs> = {
   title: 'SpotlightImage',
+  parameters: { layout: 'fullscreen' },
+  decorators: [
+    (Story) => (
+      <div style={{ padding: 16 }}>
+        <Story />
+      </div>
+    ),
+  ],
   component: Playground,
   argTypes: {
     image: {
@@ -120,4 +131,76 @@ export const TranslatedLabels: Story = {
 export const NewOptions: Story = {
   name: 'Close on click outside & keep in view',
   args: { closeOnClickOutside: true, keepImageInView: true },
+};
+
+const { landscape, portrait, small } = SPOTLIGHT_FIXTURES;
+const photos = [landscape, portrait, small].map((fixture) => ({
+  src: fixtureSrc(fixture),
+  alt: fixture.name,
+}));
+
+export const SeparatePreview: Story = {
+  render: () => (
+    <SpotlightImage
+      src={fixtureSrc(small)}
+      previewSrc={fixtureSrc(landscape)}
+      alt="Preview"
+      w={240}
+    />
+  ),
+};
+
+function ControlledModal({ button }: { button: boolean }) {
+  const [opened, { open, close }] = useDisclosure(false);
+  return (
+    <>
+      {button ? (
+        <Button onClick={open}>Open image</Button>
+      ) : (
+        <SpotlightImage.Image {...photos[0]} w={240} onClick={open} />
+      )}
+      <SpotlightImage.Modal {...photos[0]} opened={opened} onClose={close} />
+    </>
+  );
+}
+
+export const ImageAndModal: Story = { render: () => <ControlledModal button={false} /> };
+export const ButtonAndModal: Story = { render: () => <ControlledModal button /> };
+
+export const Grid: Story = {
+  render: () => (
+    <SpotlightImageGroup images={photos}>
+      {({ open }) => (
+        <SimpleGrid cols={3} maw={720}>
+          {photos.map((photo, index) => (
+            <SpotlightImage.Image key={photo.src} {...photo} h={150} onClick={() => open(index)} />
+          ))}
+        </SimpleGrid>
+      )}
+    </SpotlightImageGroup>
+  ),
+};
+
+export const AlbumCover: Story = {
+  render: () => (
+    <SpotlightImageGroup images={photos}>
+      {({ open }) => <SpotlightImage.Image {...photos[0]} w={240} onClick={() => open(0)} />}
+    </SpotlightImageGroup>
+  ),
+};
+
+export const AlbumButton: Story = {
+  render: () => (
+    <SpotlightImageGroup images={photos}>
+      {({ open }) => <Button onClick={() => open(0)}>Browse {photos.length} images</Button>}
+    </SpotlightImageGroup>
+  ),
+};
+
+export const WithoutPreloading: Story = {
+  render: () => (
+    <SpotlightImageGroup images={photos} preloadAdjacent={false}>
+      {({ open }) => <Button onClick={() => open(1)}>Open without preloading</Button>}
+    </SpotlightImageGroup>
+  ),
 };

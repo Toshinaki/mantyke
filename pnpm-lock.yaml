@@ -29,6 +29,9 @@ importers:
       '@mantine-tests/core':
         specifier: ^2.1.0
         version: 2.1.0(patch_hash=9726b4d5213eac11c780a3f5d4c398f4445e7458c23ae2fc827b51740e705fe1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@mantine/carousel':
+        specifier: 9.8.3
+        version: 9.8.3(@mantine/core@9.8.3(@mantine/hooks@9.8.3(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@9.8.3(react@19.3.1))(embla-carousel-react@8.6.0(react@19.3.1))(embla-carousel@8.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@mantine/core':
         specifier: 9.8.3
         version: 9.8.3(@mantine/hooks@9.8.3(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -134,6 +137,12 @@ importers:
       chalk:
         specifier: ^6.0.1
         version: 6.0.1
+      embla-carousel:
+        specifier: ^8.6.0
+        version: 8.6.0
+      embla-carousel-react:
+        specifier: ^8.6.0
+        version: 8.6.0(react@19.3.1)
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
@@ -378,6 +387,9 @@ importers:
 
   packages/spotlight-image:
     dependencies:
+      '@mantine/carousel':
+        specifier: ^9.0.0
+        version: 9.8.3(@mantine/core@9.8.3(@mantine/hooks@9.8.3(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@9.8.3(react@19.3.1))(embla-carousel-react@8.6.0(react@19.3.1))(embla-carousel@8.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@mantine/core':
         specifier: ^9.0.0
         version: 9.8.3(@mantine/hooks@9.8.3(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -390,6 +402,12 @@ importers:
       clsx:
         specifier: '>=2.0.0'
         version: 2.1.1
+      embla-carousel:
+        specifier: ^8.6.0
+        version: 8.6.0
+      embla-carousel-react:
+        specifier: ^8.6.0
+        version: 8.6.0(react@19.3.1)
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -1796,6 +1814,16 @@ packages:
   '@mantine-tests/core@2.1.0':
     resolution: {integrity: sha512-rcWQMhHRXNo6d1CNRH107eUEjF6FsLmJ2D+5bprDpBeBrU//xnGU6WYPTFwsuwiGnGEsvSjkuZ0i2kPvbAyioQ==}
     peerDependencies:
+      react: 19.3.1
+      react-dom: 19.3.1
+
+  '@mantine/carousel@9.8.3':
+    resolution: {integrity: sha512-crKLZPOx+mBDFbghNu46vxdnILA1vKZPJ0M85+o3z0Lq3XkiUgcjL4z89V0u5SomTIw5KSmFRuzPHc4pO6n/bw==}
+    peerDependencies:
+      '@mantine/core': 9.8.3
+      '@mantine/hooks': 9.8.3
+      embla-carousel: '>=8.0.0'
+      embla-carousel-react: '>=8.0.0'
       react: 19.3.1
       react-dom: 19.3.1
 
@@ -4213,6 +4241,19 @@ packages:
 
   electron-to-chromium@1.5.286:
     resolution: {integrity: sha512-9tfDXhJ4RKFNerfjdCcZfufu49vg620741MNs26a9+bhLThdB+plgMeou98CAaHu/WATj2iHOOHTp1hWtABj2A==}
+
+  embla-carousel-react@8.6.0:
+    resolution: {integrity: sha512-0/PjqU7geVmo6F734pmPqpyHqiM99olvyecY7zdweCw+6tKEXnrE90pBiBbMMU8s5tICemzpQ3hi5EpxzGW+JA==}
+    peerDependencies:
+      react: 19.3.1
+
+  embla-carousel-reactive-utils@8.6.0:
+    resolution: {integrity: sha512-fMVUDUEx0/uIEDM0Mz3dHznDhfX+znCCDCeIophYb1QGVM7YThSWX+wz11zlYwWFOr74b4QLGg0hrGPJeG2s4A==}
+    peerDependencies:
+      embla-carousel: 8.6.0
+
+  embla-carousel@8.6.0:
+    resolution: {integrity: sha512-SjWyZBHJPbqxHOzckOfo8lHisEaJWmwd23XppYFYVh10bU66/Pn5tkVkbkCMZVdbUE5eTCI2nD8OyIP4Z+uwkA==}
 
   emittery@0.13.1:
     resolution: {integrity: sha512-DeWwawk6r5yR9jFgnDKYt4sLS0LmHJJi3ZOnb5/JdbYwj3nW+FxQnHIjhBKz8YLC7oRNPVM9NQ47I3CVx34eqQ==}
@@ -8097,6 +8138,7 @@ packages:
     hasBin: true
 
 snapshots:
+
   '@adobe/css-tools@4.4.4': {}
 
   '@asamuzakjp/css-color@3.2.0':
@@ -9728,6 +9770,15 @@ snapshots:
 
   '@mantine-tests/core@2.1.0(patch_hash=9726b4d5213eac11c780a3f5d4c398f4445e7458c23ae2fc827b51740e705fe1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+
+  '@mantine/carousel@9.8.3(@mantine/core@9.8.3(@mantine/hooks@9.8.3(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@9.8.3(react@19.3.1))(embla-carousel-react@8.6.0(react@19.3.1))(embla-carousel@8.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@mantine/core': 9.8.3(@mantine/hooks@9.8.3(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@mantine/hooks': 9.8.3(react@19.3.1)
+      embla-carousel: 8.6.0
+      embla-carousel-react: 8.6.0(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
@@ -12234,6 +12285,18 @@ snapshots:
   ejs@5.0.1: {}
 
   electron-to-chromium@1.5.286: {}
+
+  embla-carousel-react@8.6.0(react@19.3.1):
+    dependencies:
+      embla-carousel: 8.6.0
+      embla-carousel-reactive-utils: 8.6.0(embla-carousel@8.6.0)
+      react: 19.3.1
+
+  embla-carousel-reactive-utils@8.6.0(embla-carousel@8.6.0):
+    dependencies:
+      embla-carousel: 8.6.0
+
+  embla-carousel@8.6.0: {}
 
   emittery@0.13.1: {}
 

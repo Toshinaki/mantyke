@@ -2,7 +2,7 @@ import path from 'node:path';
 import fs from 'fs-extra';
 import signale from 'signale';
 import { $ } from 'zx';
-import { getPackages } from './utils.mjs';
+import { getEntries, getPackages } from './utils.mjs';
 
 const packages = getPackages();
 
@@ -18,11 +18,11 @@ async function generateDts() {
         await fs.ensureDir(targetDir);
         await fs.copy(tempPath, targetDir);
 
-        // Copy index.d.ts to index.d.mts
-        const indexDts = path.join(targetDir, 'index.d.ts');
-        const indexDmts = path.join(targetDir, 'index.d.mts');
-        if (fs.existsSync(indexDts)) {
-          await fs.copy(indexDts, indexDmts);
+        for (const entry of getEntries(pkg)) {
+          await fs.copy(
+            path.join(targetDir, `${entry}.d.ts`),
+            path.join(targetDir, `${entry}.d.mts`)
+          );
         }
       }
     }

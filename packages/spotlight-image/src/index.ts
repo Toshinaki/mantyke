@@ -6,3 +6,5 @@ export type {
   SpotlightImageLabels,
   SpotlightImageStylesNames,
 } from './spotlight-image';
+export type { SpotlightImageTriggerProps } from './spotlight-image';
+export type { SpotlightImageModalProps } from './spotlight-image-modal';

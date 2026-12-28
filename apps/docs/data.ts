@@ -38,7 +38,7 @@ export const SPOTLIGHT_IMAGE_DATA: PackageData = {
   slug: 'spotlight-image',
   packageName: '@mantyke/spotlight-image',
   packageDescription:
-    'React component for displaying images with zoom, pan, and fullscreen capabilities.',
+    'Zoom, pan and view a single image or swipe through a gallery in one shared dialog.',
   mdxFileUrl: `${REPOSITORY_ROOT}/blob/master/apps/docs/spotlight-image.mdx`,
   repositoryUrl: `${REPOSITORY_ROOT}/blob/master/packages/spotlight-image/src/spotlight-image.tsx`,
   licenseUrl: LICENSE_URL,

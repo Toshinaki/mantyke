@@ -22,6 +22,7 @@ import {
   type Rect,
 } from '../../../.storybook/test-utils';
 import { VIEWPORTS, type ViewportName } from '../../../.storybook/viewports';
+import { SpotlightImageGroup } from './group';
 import {
   SpotlightImage,
   type SpotlightImageLabels,
@@ -318,6 +319,102 @@ const meta: Meta<typeof Scene> = {
 export default meta;
 type Story = StoryObj<typeof Scene>;
 
+const album = Array.from({ length: 100 }, (_, index) => ({
+  src: fixtureSrc(index % 3 === 0 ? landscape : portrait),
+  alt: `Photo ${index + 1}`,
+}));
+
+function MeasuredAlbum() {
+  const counter = React.useRef<HTMLOutputElement>(null);
+  return (
+    <>
+      Thumbnail commits:{' '}
+      <output ref={counter} aria-label="Thumbnail commits">
+        0
+      </output>
+      <SpotlightImageGroup images={album}>
+        {({ open }) => (
+          <React.Profiler
+            id="thumbnails"
+            onRender={() => {
+              if (counter.current) {
+                counter.current.value = String(Number(counter.current.value) + 1);
+              }
+            }}
+          >
+            <div>
+              {album.map((photo, index) => (
+                <SpotlightImage.Image
+                  key={photo.alt}
+                  src={fixtureSrc(small)}
+                  alt={photo.alt}
+                  w={80}
+                  h={60}
+                  onClick={() => open(index)}
+                />
+              ))}
+            </div>
+          </React.Profiler>
+        )}
+      </SpotlightImageGroup>
+    </>
+  );
+}
+
+export const GroupRendering: Story = {
+  name: '100 张缩略图共享弹窗，操作查看器不更新列表',
+  render: () => <MeasuredAlbum />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const counter = canvas.getByLabelText('Thumbnail commits');
+    const before = Number(counter.textContent);
+    expect(before).toBeGreaterThan(0);
+    expect(canvas.getAllByRole('button')).toHaveLength(100);
+    const trigger = canvas.getByRole('button', { name: 'Photo 1' });
+    trigger.focus();
+    await press('{Enter}');
+    const first = await findViewer();
+    expect(first.dialog).toHaveAccessibleName('Photo 1');
+    expect(within(first.dialog).getByText('1 / 100')).toBeVisible();
+    expect(first.dialog.querySelectorAll('img')).toHaveLength(2);
+    expect(first.image).toHaveAttribute('src', album[0].src);
+    expect(within(first.dialog).queryByRole('button', { name: 'Previous image' })).toBeNull();
+    const initial = await first.rect();
+    const zoomed = await clickButton(first, LABELS.zoomIn);
+    expect(zoomed.width).toBeGreaterThan(initial.width);
+    await drag(viewCenter(), { x: 60, y: 30 });
+    expect((await first.rect()).centerX).toBeGreaterThan(zoomed.centerX);
+    await click(first.button('Next image'));
+    const second = await findViewer();
+    expect(second.dialog).toBe(first.dialog);
+    expect(second.dialog).toHaveAccessibleName('Photo 2');
+    expect(within(second.dialog).getByText('2 / 100')).toBeVisible();
+    expect(second.dialog.querySelectorAll('img')).toHaveLength(3);
+    expect((await second.rect()).height).toBeLessThan(viewportRect().height);
+    await press('{ArrowLeft}');
+    const returned = await findViewer();
+    expect(returned.dialog).toHaveAccessibleName('Photo 1');
+    expectSameRect(await returned.rect(), initial, '切回第一张后恢复初始位置');
+    returned.button(LABELS.close).focus();
+    await press('{ArrowRight}');
+    await screen.findByRole('dialog', { name: 'Photo 2' });
+    await waitFor(() => expect(returned.button(LABELS.close)).toHaveFocus());
+    const duplicate = await findViewer();
+    const fitted = await duplicate.rect();
+    await clickButton(duplicate, LABELS.zoomIn);
+    await press('{ArrowRight}');
+    await screen.findByRole('dialog', { name: 'Photo 3' });
+    expectSameRect(await (await findViewer()).rect(), fitted, '相邻条目使用同一地址时重置缩放');
+    await swipeLeft();
+    await screen.findByRole('dialog', { name: 'Photo 4' });
+    expect(Number(counter.textContent)).toBe(before);
+    await press('{Escape}');
+    await waitForViewerClosed();
+    await waitFor(() => expect(trigger).toHaveFocus());
+    expect(Number(counter.textContent)).toBe(before);
+  },
+};
+
 // ---------------------------------------------------------------------------
 // 4.1 打开与关闭
 // ---------------------------------------------------------------------------
@@ -453,6 +550,12 @@ export const SI08: Story = {
 
     await waitFor(() => expect(document.activeElement).toBe(thumbnail));
   },
+};
+
+export const ImmediateClose: Story = {
+  name: '关闭动画时长为零时仍然恢复焦点',
+  args: { imageProps: { modalProps: { transitionProps: { duration: 0 } } } },
+  play: SI08.play,
 };
 
 export const SI09: Story = {
@@ -1043,6 +1146,110 @@ async function pinch(fromDistance: number, toDistance: number) {
   touch(target, 'touchend', []);
 }
 
+async function swipeLeft(during?: () => void) {
+  const { width, centerY: y } = viewportRect();
+  const start = width * 0.85;
+  const target = document.elementFromPoint(start, y)!;
+  touch(target, 'touchstart', [{ x: start, y }]);
+  for (let i = 1; i <= TOUCH_STEPS; i++) {
+    touch(target, 'touchmove', [{ x: start - (width * 0.7 * i) / TOUCH_STEPS, y }]);
+    await nextFrame();
+  }
+  during?.();
+  touch(target, 'touchend', []);
+}
+
+export const HiddenCarousel: Story = {
+  name: '轮播从隐藏的弹窗直接打开最后一张',
+  render: () => (
+    <SpotlightImageGroup
+      images={[{ src: album[0].src }, album[1], album[2]]}
+      preloadAdjacent={false}
+      modalProps={{
+        keepMounted: true,
+        keepMountedMode: 'display-none',
+        transitionProps: { duration: 200, enterDelay: 100 },
+      }}
+    >
+      {({ open }) => (
+        <button type="button" onClick={() => open(2)}>
+          打开第三张
+        </button>
+      )}
+    </SpotlightImageGroup>
+  ),
+  play: async () => {
+    await click(screen.getByRole('button', { name: '打开第三张' }));
+    const last = await findViewer();
+    expect(last.dialog).toHaveAccessibleName('Photo 3');
+    expectCentered(await last.rect(), '打开第三张');
+    expect(within(last.dialog).getByRole('group', { name: 'Photo 3' })).toBeVisible();
+    expect(
+      last.dialog.querySelector('[aria-roledescription]:not([aria-roledescription=""])')
+    ).toBeNull();
+    expect(last.dialog.querySelector('[aria-label="Carousel slide"]')).toBeNull();
+    expect(last.dialog.querySelectorAll('img')).toHaveLength(1);
+    await press('{ArrowLeft}');
+    await screen.findByRole('dialog', { name: 'Photo 2' });
+    const previous = await findViewer();
+    expectCentered(await previous.rect(), '返回第二张');
+    await closeViewer(previous);
+  },
+};
+
+export const CarouselGestures: Story = {
+  name: '轮播滑动、双指缩放和图片平移',
+  render: () => (
+    <SpotlightImageGroup
+      images={[landscape, portrait, small].map((image) => ({
+        src: fixtureSrc(image),
+        alt: image.name,
+      }))}
+    >
+      {({ open }) => (
+        <button type="button" onClick={() => open(0)}>
+          查看图片组
+        </button>
+      )}
+    </SpotlightImageGroup>
+  ),
+  play: async () => {
+    await setViewport(390, 844);
+    await click(screen.getByRole('button', { name: '查看图片组' }));
+    const first = await findViewer();
+    const toolbar = rectOf(first.button(LABELS.zoomIn));
+    await swipeLeft(() => {
+      const neighbor = first.dialog.querySelector('img[alt=""]')!;
+      expect(neighbor.getBoundingClientRect().left).toBeLessThan(window.innerWidth);
+      expectSameRect(rectOf(first.button(LABELS.zoomIn)), toolbar, '滑动时工具栏保持固定');
+    });
+    await screen.findByRole('dialog', { name: portrait.name });
+    const second = await findViewer();
+    const fitted = await second.rect();
+    expectCentered(fitted, '滑动后第二张居中');
+    // 第一根手指已经带动轨道，再落下第二根手指，应取消翻页并开始缩放。
+    const center = viewCenter();
+    const target = document.elementFromPoint(center.x, center.y)!;
+    touch(target, 'touchstart', [center]);
+    touch(target, 'touchmove', [{ x: center.x - 50, y: center.y }]);
+    await nextFrame();
+    await pinch(100, 200);
+    const enlarged = await second.rect();
+    expectCentered(enlarged, '双指接管后轮播回到当前页');
+    expect(enlarged.width).toBeGreaterThan(fitted.width);
+    await swipeLeft();
+    expect((await second.rect()).centerX).toBeLessThan(enlarged.centerX);
+    expect(second.dialog).toHaveAccessibleName(portrait.name);
+    await clickButton(second, LABELS.reset);
+    await swipeLeft();
+    await screen.findByRole('dialog', { name: small.name });
+    const last = await findViewer();
+    expect(within(last.dialog).getByText('3 / 3')).toBeVisible();
+    expectCentered(await last.rect(), '重置后可继续滑动到第三张');
+    await closeViewer(last);
+  },
+};
+
 export const SI60: Story = {
   name: 'SI-60 双指缩放',
   play: async () => {
@@ -1096,6 +1303,7 @@ export const SI62: Story = {
 async function enterFullscreen(viewer: Viewer) {
   await click(viewer.button(LABELS.enterFullscreen));
   await waitFor(() => expect(document.fullscreenElement).not.toBeNull());
+  await waitFor(() => expect(viewer.button(LABELS.exitFullscreen)).toBeVisible());
 }
 
 export const SI70: Story = {
@@ -1105,7 +1313,6 @@ export const SI70: Story = {
     await enterFullscreen(viewer);
     expect(document.fullscreenElement, '不是整个页面进入全屏').not.toBe(document.documentElement);
     expect(document.fullscreenElement?.contains(viewer.image), '全屏的是查看器').toBe(true);
-    await waitFor(() => expect(viewer.button(LABELS.exitFullscreen)).toBeVisible());
   },
 };
 
@@ -1233,6 +1440,56 @@ async function waitForLoaderGone(dialog: HTMLElement) {
     timeout: IMAGE_LOAD_TIMEOUT,
   });
 }
+
+export const GroupLoading: Story = {
+  name: '慢图与失败图片不影响后续浏览',
+  beforeEach: () => delayRequests(SLOW_IMAGE_QUERY, SLOW_IMAGE_DELAY),
+  render: () => (
+    <SpotlightImageGroup
+      images={[
+        { src: slowSrc(fixtureSrc(landscape)), alt: landscape.name },
+        { src: MISSING_IMAGE_SRC, alt: 'Unavailable' },
+        { src: fixtureSrc(portrait), alt: portrait.name },
+      ]}
+      labels={{ previous: '上一张', next: '下一张' }}
+      preloadAdjacent={false}
+    >
+      {({ open }) => (
+        <button type="button" onClick={() => open(0)}>
+          查看相册
+        </button>
+      )}
+    </SpotlightImageGroup>
+  ),
+  play: async () => {
+    await click(screen.getByRole('button', { name: '查看相册' }));
+    const dialog = await screen.findByRole('dialog');
+    await findLoader(dialog, LABELS.loading);
+    expect(dialog.querySelectorAll('img')).toHaveLength(1);
+    const next = () => click(within(dialog).getByRole('button', { name: '下一张' }));
+    await next();
+    await within(dialog).findByAltText('Unavailable');
+    await waitForLoaderGone(dialog);
+    await next();
+    const viewer = await findViewer();
+    expect(viewer.dialog).toHaveAccessibleName(portrait.name);
+    expect(within(dialog).queryByRole('button', { name: '下一张' })).toBeNull();
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    await press('{Tab}');
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    await press('{Shift>}{Tab}{/Shift}');
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    const initial = await viewer.rect();
+    const zoomed = await clickButton(viewer, LABELS.zoomIn);
+    expect(zoomed.width).toBeGreaterThan(initial.width);
+    await sleep(SLOW_IMAGE_DELAY);
+    expectSameRect(await viewer.rect(), zoomed, '慢图返回后保留当前缩放');
+    await click(viewer.button('上一张'));
+    await within(dialog).findByAltText('Unavailable');
+    await press('{Escape}');
+    await waitForViewerClosed();
+  },
+};
 
 export const SI80: Story = {
   name: 'SI-80 大图加载慢时知道正在加载',

@@ -12,3 +12,7 @@ export function getPackages() {
     );
   });
 }
+
+export function getEntries(pkg) {
+  return pkg === 'spotlight-image' ? ['index', 'group'] : ['index'];
+}
