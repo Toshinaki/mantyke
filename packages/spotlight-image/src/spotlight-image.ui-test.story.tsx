@@ -326,13 +326,23 @@ const album = Array.from({ length: 100 }, (_, index) => ({
 
 function MeasuredAlbum() {
   const counter = React.useRef<HTMLOutputElement>(null);
+  const events = React.useRef<HTMLOutputElement>(null);
   return (
     <>
       Thumbnail commits:{' '}
       <output ref={counter} aria-label="Thumbnail commits">
         0
       </output>
-      <SpotlightImageGroup images={album}>
+      <output ref={events} aria-label="Viewer loads" />
+      <SpotlightImageGroup
+        images={album}
+        renderActions={({ index }) => index === 0 && <button type="button">Download</button>}
+        onPreviewLoad={({ index }) => {
+          if (events.current) {
+            events.current.value += String(index);
+          }
+        }}
+      >
         {({ open }) => (
           <React.Profiler
             id="thumbnails"
@@ -374,6 +384,9 @@ export const GroupRendering: Story = {
     trigger.focus();
     await press('{Enter}');
     const first = await findViewer();
+    const loads = canvas.getByLabelText('Viewer loads');
+    expect(loads.textContent).toBe('0');
+    expect(first.button('Download')).toBeVisible();
     expect(first.dialog).toHaveAccessibleName('Photo 1');
     expect(within(first.dialog).getByText('1 / 100')).toBeVisible();
     expect(first.dialog.querySelectorAll('img')).toHaveLength(2);
@@ -387,6 +400,8 @@ export const GroupRendering: Story = {
     await click(first.button('Next image'));
     const second = await findViewer();
     expect(second.dialog).toBe(first.dialog);
+    expect(loads.textContent).toBe('01');
+    expect(within(second.dialog).queryByText('Download')).toBeNull();
     expect(second.dialog).toHaveAccessibleName('Photo 2');
     expect(within(second.dialog).getByText('2 / 100')).toBeVisible();
     expect(second.dialog.querySelectorAll('img')).toHaveLength(3);
@@ -1330,10 +1345,12 @@ export const SI71: Story = {
 export const SI72: Story = {
   name: 'SI-72 关闭查看器时一并退出全屏',
   play: async () => {
+    getThumbnail(landscape).focus();
     const viewer = await openViewer(landscape);
     await enterFullscreen(viewer);
     await closeViewer(viewer);
     await waitFor(() => expect(document.fullscreenElement).toBeNull());
+    await waitFor(() => expect(getThumbnail(landscape)).toHaveFocus());
   },
 };
 
@@ -1440,6 +1457,137 @@ async function waitForLoaderGone(dialog: HTMLElement) {
     timeout: IMAGE_LOAD_TIMEOUT,
   });
 }
+
+function ReopenDialog() {
+  const [opened, setOpened] = React.useState(false);
+  const [loads, setLoads] = React.useState(0);
+  return (
+    <>
+      <button type="button" onClick={() => setOpened(true)}>
+        Open portrait
+      </button>
+      <output aria-label="Loads">{loads}</output>
+      <SpotlightImage.Modal
+        opened={opened}
+        onClose={() => setOpened(false)}
+        src={slowSrc(fixtureSrc(portrait))}
+        alt={portrait.name}
+        onPreviewLoad={() => setLoads((count) => count + 1)}
+        modalProps={{ transitionProps: { exitDuration: 6000 } }}
+      />
+    </>
+  );
+}
+
+export const ReopenDuringExit: Story = {
+  name: '退出动画中完成加载，再次打开同图不会一直等待',
+  beforeEach: () => delayRequests(SLOW_IMAGE_QUERY, SLOW_IMAGE_DELAY),
+  render: () => <ReopenDialog />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole('button', { name: 'Open portrait' });
+    await click(trigger);
+    const dialog = await screen.findByRole('dialog');
+    await findLoader(dialog, LABELS.loading);
+    const image = within(dialog).getByAltText(portrait.name);
+    await press('{Escape}');
+    await waitFor(() => expect(image).toHaveProperty('naturalWidth', portrait.width), {
+      timeout: IMAGE_LOAD_TIMEOUT,
+    });
+    // 外部受控组件可在遮罩尚未消失时重新打开弹窗。
+    trigger.click();
+    await waitFor(() => expect(screen.getByRole('dialog')).toBe(dialog));
+    await waitForLoaderGone(dialog);
+    expect(within(dialog).getByAltText(portrait.name)).toBe(image);
+    expect(canvas.getByLabelText('Loads').textContent).toBe('0');
+  },
+};
+
+function PreviewEvents() {
+  const log = React.useRef<HTMLOutputElement>(null);
+  function record(event: string) {
+    if (log.current) {
+      log.current.value += event;
+    }
+  }
+
+  return (
+    <>
+      <output ref={log} aria-label="Preview events" />
+      <SpotlightImageGroup
+        images={[
+          {
+            src: slowSrc(MISSING_IMAGE_SRC),
+            imageKey: 'A',
+            alt: 'Slow A',
+            fallbackSrc: fixtureSrc(small),
+          },
+          { src: fixtureSrc(portrait), imageKey: 'B', alt: 'Fast B' },
+          {
+            src: MISSING_IMAGE_SRC,
+            imageKey: 'C',
+            alt: 'Broken C',
+            fallbackSrc: `${MISSING_IMAGE_SRC}?fallback`,
+          },
+        ]}
+        onPreviewLoad={({ imageKey, isFallback }) =>
+          record(imageKey + (isFallback ? ' fallback;' : ' loaded;'))
+        }
+        onPreviewError={({ imageKey, willFallback }) =>
+          record(imageKey + (willFallback ? ' retry;' : ' failed;'))
+        }
+      >
+        {({ open }) => (
+          <button type="button" onClick={() => open(0)}>
+            Open A
+          </button>
+        )}
+      </SpotlightImageGroup>
+    </>
+  );
+}
+
+export const PreviewEventsOnNavigation: Story = {
+  name: '快速切图、备用图和关闭后只收到当前图片的加载事件',
+  beforeEach: () => delayRequests(SLOW_IMAGE_QUERY, SLOW_IMAGE_DELAY),
+  render: () => <PreviewEvents />,
+  play: async ({ canvasElement }) => {
+    const log = within(canvasElement).getByLabelText('Preview events');
+    const open = async () => {
+      await click(screen.getByText('Open A'));
+      await findLoader(await screen.findByRole('dialog'), LABELS.loading);
+    };
+    await open();
+    await press('{ArrowRight}');
+    await waitFor(() => expect(log.textContent).toBe('B loaded;'));
+    await sleep(SLOW_IMAGE_DELAY);
+    expect(log.textContent).toBe('B loaded;');
+    await press('{ArrowLeft}');
+    await findLoader(screen.getByRole('dialog'), LABELS.loading);
+    await press('{ArrowRight}');
+    await waitFor(() => expect(log.textContent).toBe('B loaded;B loaded;'));
+    await press('{ArrowLeft}');
+    await waitFor(() => expect(log.textContent).toBe('B loaded;B loaded;A retry;A fallback;'), {
+      timeout: IMAGE_LOAD_TIMEOUT,
+    });
+    await press('{ArrowRight}');
+    await waitFor(() => expect(log.textContent).toMatch(/B loaded;$/));
+    await press('{ArrowRight}');
+    await waitFor(() =>
+      expect(log.textContent).toBe(
+        'B loaded;B loaded;A retry;A fallback;B loaded;C retry;C failed;'
+      )
+    );
+    await press('{Escape}');
+    await waitForViewerClosed();
+    const before = log.textContent;
+    await open();
+    await press('{Escape}');
+    await waitForViewerClosed();
+    await sleep(SLOW_IMAGE_DELAY);
+    expect(log.textContent).toBe(before);
+  },
+};
 
 export const GroupLoading: Story = {
   name: '慢图与失败图片不影响后续浏览',

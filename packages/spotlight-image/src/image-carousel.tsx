@@ -109,9 +109,10 @@ export function ImageCarousel({
           </Carousel.Slide>
         ))}
       </Carousel>
-      <div ref={setControls} />
-      <div className={classes.counter} aria-live="polite" aria-atomic="true" dir="ltr">
-        {index + 1} / {images.length}
+      <div className={classes.galleryControls} ref={setControls}>
+        <div className={classes.counter} aria-live="polite" aria-atomic="true" dir="ltr">
+          {index + 1} / {images.length}
+        </div>
       </div>
     </>
   );

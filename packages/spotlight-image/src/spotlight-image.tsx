@@ -32,11 +32,43 @@ export interface SpotlightImageLabels {
   loading: string;
 }
 
+export interface SpotlightImageContext {
+  /** Requested viewer URL, unchanged when the fallback is shown. */
+  src: string;
+  alt?: string;
+  imageKey?: string | number;
+  /** Zero-based position in a group. */
+  index?: number;
+}
+
+interface PreviewResource extends SpotlightImageContext {
+  /** URL of the resource that fired the event. */
+  currentSrc: string;
+  isFallback: boolean;
+}
+
+export interface SpotlightImageLoadEvent extends PreviewResource {
+  naturalWidth: number;
+  naturalHeight: number;
+}
+
+export interface SpotlightImageErrorEvent extends PreviewResource {
+  /** True when the viewer will try fallbackSrc next. */
+  willFallback: boolean;
+}
+
 export interface SpotlightImageProps
   extends
     Omit<ImageProps, 'onClick' | keyof StylesApiProps<SpotlightImageFactory>>,
     StylesApiProps<SpotlightImageFactory>,
     ElementProps<'img', keyof ImageProps | 'onClick'> {
+  /** Additional controls before the fullscreen and close buttons. */
+  renderActions?: (context: SpotlightImageContext) => React.ReactNode;
+  /** Called when the current viewer image or its fallback loads. */
+  onPreviewLoad?: (event: SpotlightImageLoadEvent) => void;
+  /** Called for each failed request for the current viewer image, including its fallback. */
+  onPreviewError?: (event: SpotlightImageErrorEvent) => void;
+
   /** Full-size image loaded when opened. Defaults to src. */
   previewSrc?: string;
 
@@ -83,7 +115,16 @@ const defaultProps: Partial<SpotlightImageProps> = {
 
 export type SpotlightImageTriggerProps = Omit<
   SpotlightImageProps,
-  'previewSrc' | 'zoomSpeed' | 'maxZoom' | 'minZoom' | 'keepImageInView' | 'modalProps' | 'labels'
+  | 'renderActions'
+  | 'onPreviewLoad'
+  | 'onPreviewError'
+  | 'previewSrc'
+  | 'zoomSpeed'
+  | 'maxZoom'
+  | 'minZoom'
+  | 'keepImageInView'
+  | 'modalProps'
+  | 'labels'
 > & {
   onClick: React.MouseEventHandler<HTMLImageElement>;
   ref?: React.Ref<HTMLImageElement>;
@@ -152,6 +193,9 @@ export const SpotlightImage = factory<SpotlightImageFactory>((_props) => {
   const {
     ref,
     previewSrc,
+    renderActions,
+    onPreviewLoad,
+    onPreviewError,
     zoomSpeed,
     maxZoom,
     minZoom,
@@ -179,7 +223,17 @@ export const SpotlightImage = factory<SpotlightImageFactory>((_props) => {
         src={previewSrc ?? image.src}
         alt={image.alt}
         fallbackSrc={image.fallbackSrc}
-        {...{ zoomSpeed, maxZoom, minZoom, keepImageInView, modalProps, labels }}
+        {...{
+          renderActions,
+          onPreviewLoad,
+          onPreviewError,
+          zoomSpeed,
+          maxZoom,
+          minZoom,
+          keepImageInView,
+          modalProps,
+          labels,
+        }}
       />
     </>
   );

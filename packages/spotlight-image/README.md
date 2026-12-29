@@ -134,6 +134,35 @@ By default it loads the current image and its immediate neighbors. Set `preloadA
 
 Swipe, drag or use the arrow keys to change images. Dragging a zoomed-in image pans it. Reset zoom to swipe again. Changing images resets the view.
 
+## Toolbar actions and image loading
+
+Use `renderActions` to add controls alongside the built-in buttons. The gallery
+below offers a download only for the first image.
+
+```tsx
+<SpotlightImageGroup
+  images={images}
+  renderActions={({ index, src }) =>
+    index === 0 ? <a href={src} download>Download</a> : null
+  }
+>
+  {({ open }) => <button onClick={() => open(0)}>Open gallery</button>}
+</SpotlightImageGroup>
+```
+
+`renderActions`, `onPreviewLoad` and `onPreviewError` work on `SpotlightImage`, `SpotlightImage.Modal`
+and `SpotlightImageGroup`. Each receives the requested viewer URL (`src`),
+`alt`, the optional `imageKey` from the modal or group item, and the zero-based
+`index` for groups. The thumbnail still uses its own `onLoad` and `onError`.
+
+Viewer events also report the URL that triggered the event (`currentSrc`) and
+whether it belongs to the backup image (`isFallback`). If the main image fails
+and a different `fallbackSrc` is available, `onPreviewError` reports
+`willFallback: true` before the retry. The retry either succeeds and calls
+`onPreviewLoad` or fails and calls `onPreviewError` with `willFallback: false`.
+Without a backup, the first failure is final. Only the image currently open
+in the viewer sends callbacks. Adjacent images preloaded by the gallery do not.
+
 ## Viewer options
 
 ### With Custom Zoom Settings
@@ -211,6 +240,9 @@ Accepts Mantine image props. To handle clicks yourself, use `SpotlightImage.Imag
 | Prop         | Type                                                       | Default      | Description                   |
 | ------------ | ---------------------------------------------------------- | ------------ | ----------------------------- |
 | `src`        | `string`                                                   | **required** | Image source URL              |
+| `renderActions` | `(context: SpotlightImageContext) => React.ReactNode` | — | Add toolbar controls |
+| `onPreviewLoad` | `(event: SpotlightImageLoadEvent) => void` | — | Read the loaded image dimensions from `naturalWidth` and `naturalHeight` |
+| `onPreviewError` | `(event: SpotlightImageErrorEvent) => void` | — | Check `willFallback` to see if the viewer will try a backup |
 | `previewSrc` | `string` | `src` | Image URL for the dialog |
 | `alt` | `string` | — | Provide a description to name the thumbnail and dialog |
 | `fit`        | `'contain' \| 'cover' \| 'fill' \| 'scale-down' \| 'none'` | `'cover'`    | Thumbnail fit            |
@@ -312,6 +344,9 @@ import type {
   SpotlightImageProps,
   SpotlightImageTriggerProps,
   SpotlightImageModalProps,
+  SpotlightImageContext,
+  SpotlightImageLoadEvent,
+  SpotlightImageErrorEvent,
   SpotlightImageFactory,
   SpotlightImageLabels,
   SpotlightImageStylesNames,

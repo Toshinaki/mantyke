@@ -28,7 +28,17 @@ function Demo() {
         checked={preload}
         onChange={(event) => setPreload(event.currentTarget.checked)}
       />
-      <SpotlightImageGroup images={images} preloadAdjacent={preload}>
+      <SpotlightImageGroup
+        images={images}
+        preloadAdjacent={preload}
+        renderActions={({ index, src }) =>
+          index === 0 ? (
+            <Button component="a" href={src} download size="xs">
+              Download
+            </Button>
+          ) : null
+        }
+      >
         {({ open }) => (
           <>
             <Group justify="center" gap="xs">
@@ -69,7 +79,17 @@ function Demo() {
         checked={preload}
         onChange={(event) => setPreload(event.currentTarget.checked)}
       />
-      <SpotlightImageGroup images={images} preloadAdjacent={preload}>
+      <SpotlightImageGroup
+        images={images}
+        preloadAdjacent={preload}
+        renderActions={({ index, src }) =>
+          index === 0 ? (
+            <Button component="a" href={src} download size="xs">
+              Download
+            </Button>
+          ) : null
+        }
+      >
         {({ open }) => (
           <>
             <Group justify="center" gap="xs">

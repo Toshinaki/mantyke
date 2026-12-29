@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   IconChevronLeft,
   IconChevronRight,
@@ -29,6 +29,9 @@ import classes from './spotlight-image.module.css';
 
 export type SpotlightImageModalProps = Pick<
   SpotlightImageProps,
+  | 'renderActions'
+  | 'onPreviewLoad'
+  | 'onPreviewError'
   | 'src'
   | 'alt'
   | 'fallbackSrc'
@@ -154,6 +157,7 @@ export function SpotlightImageModal(props: SpotlightImageModalProps) {
 }
 
 type ViewerProps = SpotlightImageModalProps & {
+  index?: number;
   renderSlides?: (
     renderImage: (
       controls: HTMLDivElement | null,
@@ -170,8 +174,8 @@ export function ViewerModal(props: ViewerProps) {
     { returnFocus: true, trapFocus: true, keepMounted: false },
     { ...props.modalProps, opened: props.opened, onClose: props.onClose }
   );
-  // 即使退出动画时长为零，卸载弹窗也不能取消焦点恢复。
-  useFocusReturn({ opened: props.opened && active, shouldReturnFocus: returnFocus && trapFocus });
+  // 退出动画结束后再恢复焦点，此时浏览器已解除全屏区域的焦点限制。
+  useFocusReturn({ opened: active, shouldReturnFocus: returnFocus && trapFocus });
   if (!props.opened && !active && !keepMounted) {
     return null;
   }
@@ -190,7 +194,7 @@ function MountedModal(
   const container = useRef<HTMLDivElement>(null);
   const containerRef = useMergedRef(ref, container);
   const focused = useRef<HTMLElement>(null);
-  const viewKey = JSON.stringify([props.imageKey, props.src, props.fallbackSrc]);
+  const viewKey = JSON.stringify([props.index, props.imageKey, props.src, props.fallbackSrc]);
   const previous = labels?.previous ?? 'Previous image';
   const next = labels?.next ?? 'Next image';
 
@@ -283,6 +287,11 @@ function MountedModal(
 }
 
 function ImageView({
+  index,
+  imageKey,
+  renderActions,
+  onPreviewLoad,
+  onPreviewError,
   src,
   alt,
   fallbackSrc,
@@ -301,11 +310,17 @@ function ImageView({
   controls,
   canSwipe,
 }: SpotlightImageModalProps & {
+  index?: number;
   fullscreen: boolean;
   toggleFullscreen: () => void;
   controls?: HTMLDivElement | null;
   canSwipe?: React.RefObject<(() => boolean) | null>;
 }) {
+  const context = useMemo(
+    () => ({ src: src ?? '', alt, imageKey, index }),
+    [src, alt, imageKey, index]
+  );
+  const actions = useMemo(() => renderActions?.(context), [renderActions, context]);
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
   const closeOnClickOutside = modalProps?.closeOnClickOutside ?? false;
   const [zoom, setZoom] = useState(INITIAL_VIEW.zoom);
@@ -444,11 +459,28 @@ function ImageView({
 
   // ── Zoom helpers ───────────────────────────────────────────────────────────
 
+  function resource(image: HTMLImageElement) {
+    const url = image.getAttribute('src') ?? '';
+    return {
+      ...context,
+      currentSrc: image.currentSrc || image.src || url,
+      isFallback: Boolean(fallbackSrc && url === fallbackSrc && fallbackSrc !== src),
+    };
+  }
+
   const handleImageLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    if (e.currentTarget !== imageTransformRef.current) {
+      return;
+    }
     // Prefer `currentTarget` over `target` — guaranteed to be the element the handler is on
     const fitZoom = calculateInitialZoom(e.currentTarget);
     setView({ initialZoom: fitZoom, zoom: fitZoom, position: { x: 0, y: 0 } });
     setIsImageSettled(true);
+    // 退出动画中重开可能复用同一图片节点。继续更新内部状态，只暂停对外通知。
+    if (isOpen) {
+      const { naturalWidth, naturalHeight } = e.currentTarget;
+      onPreviewLoad?.({ ...resource(e.currentTarget), naturalWidth, naturalHeight });
+    }
   };
 
   /**
@@ -456,10 +488,16 @@ function ImageView({
    * 没有备用图片，或者备用图片也加载失败，才算结束：停止加载指示，由浏览器显示替代文字。
    */
   const handleImageError = (e: React.SyntheticEvent<HTMLImageElement>) => {
-    const willLoadFallback =
-      Boolean(fallbackSrc) && e.currentTarget.getAttribute('src') !== fallbackSrc;
-    if (!willLoadFallback) {
+    if (e.currentTarget !== imageTransformRef.current) {
+      return;
+    }
+    const request = resource(e.currentTarget);
+    const willFallback = Boolean(fallbackSrc && fallbackSrc !== src && !request.isFallback);
+    if (!willFallback) {
       setIsImageSettled(true);
+    }
+    if (isOpen) {
+      onPreviewError?.({ ...request, willFallback });
     }
   };
 
@@ -827,6 +865,7 @@ function ImageView({
   const toolbar = (
     <>
       <Group className={clsx(classes.controls, classes.topControls)}>
+        {actions && <div className={classes.actions}>{actions}</div>}
         {fullscreenButton}
         <CloseButton
           size="lg"
@@ -886,7 +925,7 @@ function ImageView({
           src={src}
           alt={alt}
           fit={canSwipe && !isImageSettled ? 'scale-down' : 'contain'}
-          fallbackSrc={fallbackSrc}
+          fallbackSrc={fallbackSrc === src ? undefined : fallbackSrc}
           onLoad={handleImageLoad}
           onError={handleImageError}
           className={clsx(classes.modalImage, {

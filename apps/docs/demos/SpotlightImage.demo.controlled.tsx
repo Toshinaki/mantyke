@@ -10,7 +10,13 @@ import { SpotlightImage } from '@mantyke/spotlight-image';
 
 function Demo() {
   const [opened, setOpened] = useState(false);
-  const open = () => setOpened(true);
+  const [original, setOriginal] = useState(false);
+  const [status, setStatus] = useState('Loading');
+  const open = () => {
+    setOriginal(false);
+    setStatus('Loading');
+    setOpened(true);
+  };
 
   return (
     <>
@@ -25,9 +31,28 @@ function Demo() {
         <Button onClick={open}>Open portrait</Button>
       </Group>
       <SpotlightImage.Modal
-        src={"/portrait.jpg"}
+        src={original ? 'data:image/png;base64,AA==' : "/portrait.jpg"}
         alt="Portrait grid"
         opened={opened}
+        onPreviewLoad={({ naturalWidth, naturalHeight }) =>
+          setStatus([naturalWidth, naturalHeight].join(' × '))
+        }
+        onPreviewError={({ willFallback }) => {
+          if (!willFallback) {
+            setStatus('Image unavailable');
+          }
+        }}
+        renderActions={() => (
+          <Group gap="xs" justify="flex-end">
+            <span role="status" style={{ color: 'white', background: '#222' }}>{status}</span>
+            <Button size="xs" onClick={() => {
+              setStatus('Loading');
+              setOriginal(!original);
+            }}>
+              {original ? 'Back to preview' : 'Try missing original'}
+            </Button>
+          </Group>
+        )}
         onClose={() => setOpened(false)}
       />
     </>
@@ -36,7 +61,13 @@ function Demo() {
 
 function Demo() {
   const [opened, setOpened] = useState(false);
-  const open = () => setOpened(true);
+  const [original, setOriginal] = useState(false);
+  const [status, setStatus] = useState('Loading');
+  const open = () => {
+    setOriginal(false);
+    setStatus('Loading');
+    setOpened(true);
+  };
 
   return (
     <>
@@ -51,9 +82,33 @@ function Demo() {
         <Button onClick={open}>Open portrait</Button>
       </Group>
       <SpotlightImage.Modal
-        src={portrait.src}
+        src={original ? 'data:image/png;base64,AA==' : portrait.src}
         alt="Portrait grid"
         opened={opened}
+        onPreviewLoad={({ naturalWidth, naturalHeight }) =>
+          setStatus([naturalWidth, naturalHeight].join(' × '))
+        }
+        onPreviewError={({ willFallback }) => {
+          if (!willFallback) {
+            setStatus('Image unavailable');
+          }
+        }}
+        renderActions={() => (
+          <Group gap="xs" justify="flex-end">
+            <span role="status" style={{ color: 'white', background: '#222' }}>
+              {status}
+            </span>
+            <Button
+              size="xs"
+              onClick={() => {
+                setStatus('Loading');
+                setOriginal(!original);
+              }}
+            >
+              {original ? 'Back to preview' : 'Try missing original'}
+            </Button>
+          </Group>
+        )}
         onClose={() => setOpened(false)}
       />
     </>

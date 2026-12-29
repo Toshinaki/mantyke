@@ -42,7 +42,33 @@ handler decides what happens. Both triggers below open one
 `SpotlightImage.Modal`. Your component owns `opened` and sets it to false in
 `onClose`. These components work without Carousel or Embla.
 
+Open the portrait to see its dimensions. Choose **Try missing original** to
+simulate a broken image using invalid image data. Choose **Back to preview**
+to recover in the same dialog.
+
 <Demo data={demos.spotlightImageControlled} />
+
+### Toolbar actions and loading events
+
+Use these optional props on `SpotlightImage`, `SpotlightImage.Modal` or
+`SpotlightImageGroup`. The thumbnail keeps its own `onLoad` and `onError`.
+
+- `renderActions` adds controls before fullscreen and close. It receives the
+  requested viewer URL (`src`), `alt`, and an optional `imageKey` supplied on
+  the modal or group item. In a group, `index` starts at zero. Return `null`
+  to hide extra controls. For a Mantine Menu, set `withinPortal={false}` to
+  keep the dropdown inside the fullscreen viewer.
+- `onPreviewLoad` reports success and the image dimensions in pixels
+  (`naturalWidth`, `naturalHeight`).
+- `onPreviewError` reports each failure. When `willFallback` is true, the
+  viewer tries `fallbackSrc` next. A successful retry fires `onPreviewLoad`.
+  If the retry fails, `onPreviewError` fires again with `willFallback` set to
+  false. Without a different fallback URL, the first error is final.
+
+Both events include the same image details as `renderActions`, plus the
+resource URL (`currentSrc`) and whether it is the backup (`isFallback`).
+Only the current image in an open viewer sends events. Preloading a neighbor
+or finishing a request after you leave an image does not send a callback.
 
 For custom navigation, pass `onPrevious` and `onNext` to the modal and update
 `src` and `alt` in each callback. Each callback enables its button and arrow key.
@@ -59,6 +85,7 @@ Use the same version of `@mantine/carousel` as your `@mantine/core` and
 
 `SpotlightImageGroup` shares one dialog across the list. Its child function
 receives `open(index)`. Index 0 opens the first item in `images`.
+Open the first thumbnail to see **Download**. The other images hide this action.
 Try the middle thumbnail or the button, then use the arrow keys or swipe.
 Zoom in and drag to pan. Reset zoom to swipe again. Each new image starts
 fitted to the screen.

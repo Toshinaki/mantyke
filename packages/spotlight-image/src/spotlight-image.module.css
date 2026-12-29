@@ -49,6 +49,16 @@ section.modalContent {
 .topControls {
   top: 20px;
   right: 20px;
+  max-width: calc(100% - 40px);
+  align-items: flex-start;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+  gap: var(--mantine-spacing-xs);
 }
 
 .bottomControls {
@@ -172,10 +182,28 @@ section.modalContent {
   pointer-events: none;
 }
 
+.galleryControls {
+  position: fixed;
+  z-index: 1000;
+  inset: 20px 20px auto;
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-xs);
+  pointer-events: none;
+
+  & .controls {
+    pointer-events: auto;
+  }
+
+  & .topControls {
+    position: static;
+    margin-inline-start: auto;
+    max-width: 100%;
+  }
+}
+
 .counter {
-  position: absolute;
-  top: 20px;
-  left: 20px;
   padding: 6px 12px;
   border-radius: var(--mantine-radius-md);
   color: var(--mantine-color-white);
