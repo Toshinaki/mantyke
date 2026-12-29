@@ -1,5 +1,11 @@
 # @mantyke/spotlight-image
 
+## 1.3.0
+
+### Minor Changes
+
+- c8f0d9a: Use `renderActions` to add controls to the viewer toolbar. Use `onPreviewLoad` and `onPreviewError` to track the current image and its fallback. These options work with single images, controlled dialogs and galleries.
+
 ## 1.2.0
 
 ### Minor Changes
