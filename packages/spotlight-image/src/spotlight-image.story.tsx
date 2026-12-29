@@ -197,6 +197,53 @@ export const AlbumButton: Story = {
   ),
 };
 
+function ViewerActions() {
+  const [original, setOriginal] = React.useState(false);
+  const [status, setStatus] = React.useState('Loading');
+  const images = [
+    { ...photos[0], imageKey: 'cover', src: original ? photos[0].src : photos[2].src },
+    { ...photos[1], imageKey: 'portrait' },
+  ];
+
+  return (
+    <SpotlightImageGroup
+      images={images}
+      onPreviewLoad={({ naturalWidth, naturalHeight }) =>
+        setStatus([naturalWidth, naturalHeight].join(' × '))
+      }
+      onPreviewError={({ willFallback }) => {
+        if (!willFallback) {
+          setStatus('Image unavailable');
+        }
+      }}
+      renderActions={({ imageKey, src }) =>
+        imageKey === 'cover' ? (
+          <>
+            <Button
+              size="xs"
+              onClick={() => {
+                setStatus('Loading');
+                setOriginal(!original);
+              }}
+            >
+              {original ? 'Preview' : 'Original'}
+            </Button>
+            <Button size="xs" component="a" href={src} download>
+              Download
+            </Button>
+          </>
+        ) : null
+      }
+    >
+      {({ open }) => <Button onClick={() => open(0)}>Open gallery · Last result: {status}</Button>}
+    </SpotlightImageGroup>
+  );
+}
+
+export const ActionsAndEvents: Story = {
+  render: () => <ViewerActions />,
+};
+
 export const WithoutPreloading: Story = {
   render: () => (
     <SpotlightImageGroup images={photos} preloadAdjacent={false}>

@@ -3,6 +3,7 @@ import { ImageCarousel } from './image-carousel';
 import { ViewerModal, type SpotlightImageModalProps } from './spotlight-image-modal';
 
 export interface SpotlightImageItem {
+  imageKey?: string | number;
   src: string;
   alt?: string;
   fallbackSrc?: string;
@@ -10,9 +11,9 @@ export interface SpotlightImageItem {
 
 type GroupSettings = Omit<
   SpotlightImageModalProps,
-  keyof SpotlightImageItem | 'imageKey' | 'opened' | 'onClose' | 'onPrevious' | 'onNext'
+  keyof SpotlightImageItem | 'opened' | 'onClose' | 'onPrevious' | 'onNext'
 > & {
-  /** Images in browsing order. Each item has src and optional alt and fallbackSrc. */
+  /** Images in browsing order. Each item has src and optional imageKey, alt and fallbackSrc. */
   images: readonly SpotlightImageItem[];
   /** Load the previous and next images for swiping. Defaults to true. */
   preloadAdjacent?: boolean;
@@ -84,7 +85,8 @@ function GroupModal({
             )
           : undefined
       }
-      imageKey={index}
+      index={index}
+      imageKey={image.imageKey}
       src={image.src}
       alt={image.alt}
       fallbackSrc={image.fallbackSrc}

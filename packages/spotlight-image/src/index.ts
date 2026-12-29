@@ -1,6 +1,9 @@
 export { SpotlightImage } from './spotlight-image';
 export type {
   SpotlightImageProps,
+  SpotlightImageContext,
+  SpotlightImageLoadEvent,
+  SpotlightImageErrorEvent,
   SpotlightImageCssVariables,
   SpotlightImageFactory,
   SpotlightImageLabels,

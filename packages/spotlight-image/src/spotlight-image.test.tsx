@@ -98,6 +98,49 @@ describe('@mantyke/spotlight-image/SpotlightImage', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
+  it('keeps thumbnail events separate and identifies each requested resource', async () => {
+    const load = jest.fn();
+    const error = jest.fn();
+    const thumbnail = jest.fn();
+    render(
+      <SpotlightImage
+        src="thumb.jpg"
+        alt="Lake"
+        previewSrc="full.jpg"
+        fallbackSrc="backup.jpg"
+        onLoad={thumbnail}
+        onPreviewLoad={load}
+        onPreviewError={error}
+        renderActions={({ src }) => <button type="button">{src}</button>}
+      />
+    );
+    const trigger = screen.getByAltText('Lake');
+    fireEvent.load(trigger);
+    expect(thumbnail).toHaveBeenCalledTimes(1);
+    expect(load).not.toHaveBeenCalled();
+    fireEvent.click(trigger);
+    const dialog = within(await screen.findByRole('dialog'));
+    expect(dialog.getByText('full.jpg')).toBeInTheDocument();
+    fireEvent.error(dialog.getByRole('img'));
+    expect(error).toHaveBeenCalledWith(
+      expect.objectContaining({
+        src: 'full.jpg',
+        currentSrc: expect.stringMatching(/full.jpg$/),
+        isFallback: false,
+        willFallback: true,
+      })
+    );
+    fireEvent.load(dialog.getByRole('img'));
+    expect(load).toHaveBeenCalledWith(
+      expect.objectContaining({
+        src: 'full.jpg',
+        currentSrc: expect.stringMatching(/backup.jpg$/),
+        isFallback: true,
+      })
+    );
+    expect(thumbnail).toHaveBeenCalledTimes(1);
+  });
+
   it('shows fallbackSrc in the viewer when the image fails to load', async () => {
     render(<SpotlightImage src="missing.jpg" alt="test image" fallbackSrc="fallback.jpg" />);
 
